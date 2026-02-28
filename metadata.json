@@ -1,0 +1,5 @@
+{
+  "name": "Mô phỏng Con lắc Lò xo",
+  "description": "Ứng dụng mô phỏng thí nghiệm ảo con lắc lò xo nằm ngang với dao động điều hòa và dao động tắt dần, hỗ trợ vẽ đồ thị thời gian thực.",
+  "requestFramePermissions": []
+}
