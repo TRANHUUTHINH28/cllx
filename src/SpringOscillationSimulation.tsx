@@ -37,7 +37,7 @@ interface DataPoint {
   E: number;
 }
 
-type GraphType = 'x' | 'v' | 'a' | 'U' | 'K' | 'E' | 'xv' | 'av' | 'xa';
+type GraphType = 'x' | 'v' | 'a' | 'U' | 'K' | 'E' | 'xv' | 'av' | 'xa' | 'Ux' | 'Kv' | 'UK';
 
 // --- Constants ---
 const WINDOW_SIZE = 2; // Fixed window of 2 seconds to see ~3 periods clearly
@@ -411,7 +411,7 @@ export default function SpringOscillationSimulation() {
   const renderGraph = () => {
     // Prepare data for comparative graphs with mandatory normalization
     const processedHistory = history.map(d => {
-      const isComparative = graphType === 'xv' || graphType === 'av' || graphType === 'xa';
+      const isComparative = ['xv', 'av', 'xa', 'Ux', 'Kv', 'UK'].includes(graphType);
       
       if (normalizeGraphs || isComparative) {
         // Normalize each value to [-1, 1] range based on theoretical maximums
@@ -645,6 +645,72 @@ export default function SpringOscillationSimulation() {
             </LineChart>
           </ResponsiveContainer>
         );
+      case 'Ux':
+        return (
+          <ResponsiveContainer width="100%" height={350}>
+            <LineChart {...commonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={true} stroke="#e2e8f0" />
+              <XAxis 
+                dataKey="t" 
+                type="number"
+                domain={xDomain}
+                allowDataOverflow={true}
+                ticks={ticks}
+                tickFormatter={formatT}
+                label={{ value: 't', position: 'insideBottomRight', offset: -5 }} 
+              />
+              <YAxis domain={[-1.1, 1.1]} label={{ value: 'Chuẩn hóa', angle: -90, position: 'insideLeft' }} />
+              <Tooltip labelFormatter={(val) => `t = ${Number(val).toFixed(3)}s`} />
+              <Legend verticalAlign="top" height={36}/>
+              <Line name="Thế năng U (đã chuẩn hóa)" type="monotone" dataKey="U" stroke="#8b5cf6" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line name="Li độ x (đã chuẩn hóa)" type="monotone" dataKey="x" stroke="#0ea5e9" strokeWidth={2} dot={false} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        );
+      case 'Kv':
+        return (
+          <ResponsiveContainer width="100%" height={350}>
+            <LineChart {...commonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={true} stroke="#e2e8f0" />
+              <XAxis 
+                dataKey="t" 
+                type="number"
+                domain={xDomain}
+                allowDataOverflow={true}
+                ticks={ticks}
+                tickFormatter={formatT}
+                label={{ value: 't', position: 'insideBottomRight', offset: -5 }} 
+              />
+              <YAxis domain={[-1.1, 1.1]} label={{ value: 'Chuẩn hóa', angle: -90, position: 'insideLeft' }} />
+              <Tooltip labelFormatter={(val) => `t = ${Number(val).toFixed(3)}s`} />
+              <Legend verticalAlign="top" height={36}/>
+              <Line name="Động năng K (đã chuẩn hóa)" type="monotone" dataKey="K" stroke="#ec4899" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line name="Vận tốc v (đã chuẩn hóa)" type="monotone" dataKey="v" stroke="#10b981" strokeWidth={2} dot={false} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        );
+      case 'UK':
+        return (
+          <ResponsiveContainer width="100%" height={350}>
+            <LineChart {...commonProps}>
+              <CartesianGrid strokeDasharray="3 3" vertical={true} stroke="#e2e8f0" />
+              <XAxis 
+                dataKey="t" 
+                type="number"
+                domain={xDomain}
+                allowDataOverflow={true}
+                ticks={ticks}
+                tickFormatter={formatT}
+                label={{ value: 't', position: 'insideBottomRight', offset: -5 }} 
+              />
+              <YAxis domain={[-0.1, 1.1]} label={{ value: 'Chuẩn hóa', angle: -90, position: 'insideLeft' }} />
+              <Tooltip labelFormatter={(val) => `t = ${Number(val).toFixed(3)}s`} />
+              <Legend verticalAlign="top" height={36}/>
+              <Line name="Thế năng U (đã chuẩn hóa)" type="monotone" dataKey="U" stroke="#8b5cf6" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line name="Động năng K (đã chuẩn hóa)" type="monotone" dataKey="K" stroke="#ec4899" strokeWidth={2} dot={false} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        );
       default:
         return null;
     }
@@ -842,7 +908,7 @@ export default function SpringOscillationSimulation() {
                   Đồ thị động học & Năng lượng
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  {(graphType === 'xv' || graphType === 'av' || graphType === 'xa') && (
+                  {['xv', 'av', 'xa', 'Ux', 'Kv', 'UK'].includes(graphType) && (
                     <div className="text-[10px] font-bold text-sky-600 bg-sky-50 px-2 py-1 rounded border border-sky-100 uppercase tracking-wider">
                       Tự động chuẩn hóa biên độ
                     </div>
@@ -914,6 +980,26 @@ export default function SpringOscillationSimulation() {
                       className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${graphType === 'xa' ? 'bg-sky-700 text-white' : 'bg-sky-50 text-sky-700 hover:bg-sky-100'}`}
                     >
                       x & a
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2 border-l pl-3 border-slate-200">
+                    <button 
+                      onClick={() => setGraphType('Ux')}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${graphType === 'Ux' ? 'bg-violet-700 text-white' : 'bg-violet-50 text-violet-700 hover:bg-violet-100'}`}
+                    >
+                      U & x
+                    </button>
+                    <button 
+                      onClick={() => setGraphType('Kv')}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${graphType === 'Kv' ? 'bg-pink-700 text-white' : 'bg-pink-50 text-pink-700 hover:bg-pink-100'}`}
+                    >
+                      K & v
+                    </button>
+                    <button 
+                      onClick={() => setGraphType('UK')}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${graphType === 'UK' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`}
+                    >
+                      U & K
                     </button>
                   </div>
                 </div>
